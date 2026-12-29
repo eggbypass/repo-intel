@@ -1,0 +1,36 @@
+name: repo-intel
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: '逗号分隔的搜索词，留空用脚本内置的免杀挖矿清单'
+        required: false
+        default: ''
+      per_query:
+        description: '每个搜索词取前 N 个仓库'
+        required: false
+        default: '10'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run collector
+        run: python3 collector.py
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-intel
+          path: out/
+      - name: Summary
+        run: |
+          {
+            echo '## repo-intel 结果'
+            echo ''
+            cat out/summary.md
+          } >> "$GITHUB_STEP_SUMMARY"
