@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: '3.11'
       - name: Run collector
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 collector.py
       - name: Upload artifact
         uses: actions/upload-artifact@v4
