@@ -3,13 +3,21 @@ on:
   workflow_dispatch:
     inputs:
       queries:
-        description: '逗号分隔的搜索词，留空用脚本内置的免杀挖矿清单'
+        description: '逗号分隔搜索词，支持 qualifier（stars:100..5000 pushed:>2025-06-01 size:<20000 language:C），留空用内置清单'
         required: false
         default: ''
       per_query:
         description: '每个搜索词取前 N 个仓库'
         required: false
         default: '10'
+      min_score:
+        description: '证据密度门槛 0-7（patch+2 tests+2 readme+1 license+1 commits+1），默认 4'
+        required: false
+        default: '4'
+      min_stars:
+        description: '最低星数'
+        required: false
+        default: '20'
 permissions:
   contents: read
 jobs:
@@ -29,6 +37,10 @@ jobs:
         with:
           name: repo-intel
           path: out/
+          if-no-files-found: warn
+          compression-level: 6
+          overwrite: false
+          include-hidden-files: false
       - name: Summary
         run: |
           {
@@ -36,3 +48,4 @@ jobs:
             echo ''
             cat out/summary.md
           } >> "$GITHUB_STEP_SUMMARY"
+
